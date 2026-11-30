@@ -100,10 +100,9 @@ NB2_cell_checks = [
 ]
 
 NB3_cell_checks = [
-    ("NB3_tempfun", check_tempfun, []),
-    ("NB3_check_const_temp", check_const_temp,
-        ["NB3_init", "NB3_tempfun", ],),
-    ("NB3_plot_pres", check_plot_pres, ["NB3_init", "NB3_init_ex4"]),
+    ("NB3_tempfun", check_tempfun, ["NB3_init_1", "NB3_init_2", "NB3_init_3", "NB3_init_4", "NB3_init_5"]),
+    ("NB3_check_const_temp", check_const_temp, ["NB3_init_1", "NB3_init_2", "NB3_init_3", "NB3_init_4", "NB3_init_5", "NB3_tempfun"]),
+    ("NB3_plot_pres", check_plot_pres, ["NB3_init_1", "NB3_init_2", "NB3_init_3", "NB3_init_4", "NB3_init_ex4", "NB3_init_5"]),
 ]
 
 NB4_cell_checks = [
