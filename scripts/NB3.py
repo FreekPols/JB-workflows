@@ -8,6 +8,11 @@ def check_tempfun(namespace, plots):
     class FakeParticle:
         def __init__(self, kin_energy):
             self.kin_energy = kin_energy
+            self.m = 1.0
+            self.v = np.array([
+                np.sqrt(2 * kin_energy / self.m),
+                0.0
+            ])
 
     test_cases = [
         # kinetic energies, expected temperature
