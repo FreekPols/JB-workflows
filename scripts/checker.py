@@ -191,6 +191,8 @@ class CodeChecker():
                 self.namespace,
                 self.namespace
             )
+            # Capture remaining figures, even without plt.show()
+            traced_show()
 
         finally:
 
