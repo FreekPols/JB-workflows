@@ -82,13 +82,13 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y imagemagick
 ##### ---- SETUP PYTHON ---- ####
       - name: Set up Python
-        if: ${{ inputs.build_pdf || inputs.execute_python || inputs.run_nb_checks || inputs.run_fig_checks }}
+        if: ${{ inputs.build_pdf || inputs.execute_python || inputs.run_nb_checks || inputs.run_code_checks || inputs.run_fig_checks }}
         uses: actions/setup-python@v7
         with:
           python-version: '3.14.10'   # or your version
 
       - name: Install Python dependencies
-        if: ${{ inputs.build_pdf || inputs.execute_python || inputs.run_nb_checks || inputs.run_fig_checks }}
+        if: ${{ inputs.build_pdf || inputs.execute_python || inputs.run_nb_checks || inputs.run_code_checks || inputs.run_fig_checks }}
         run: |
           python -m pip install --upgrade pip
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
