@@ -46,20 +46,60 @@ from NB9 import (
 results = []
 
 
-def check_cell(tag, notebook_path, test_function, init_tags=[], with_previous_cells=False):
+def check_cell(tag, notebook_path, test_function,
+               init_tags=[], with_previous_cells=False):
 
-    try:
+    def run_check(run_previous):
+
+        # Create a fresh checker for each attempt
         checker = CodeChecker(notebook_path)
 
-        plots, namespace = checker.checkWithTag(tag, init_tags=init_tags, run_previous_cells=with_previous_cells)
+        plots, namespace = checker.checkWithTag(
+            tag,
+            init_tags=[] if run_previous else init_tags,
+            run_previous_cells=run_previous
+        )
 
-        # Run the corresponding test from NB1.py
         test_function(namespace, plots)
+
+    try:
+        # First attempt: normal check
+        run_check(with_previous_cells)
 
         results.append((tag, True, ""))
         print(f"PASS: {tag}")
 
     except Exception as exc:
+
+        # Fallback for NB3
+        if tag.startswith("NB3_") and not with_previous_cells: #runs only NB3 checks with previous cells
+
+            print(f"RETRY: {tag}: {exc}")
+            print("Running all previous cells...")
+
+            try:
+                run_check(True)
+
+                results.append((
+                    tag,
+                    True,
+                    "Passed after running previous cells."
+                ))
+
+                print(f"PASS: {tag} (fallback)")
+                return
+
+            except Exception as fallback_exc:
+
+                message = (
+                    f"Normal check: {exc}\n"
+                    f"Fallback check: {fallback_exc}"
+                )
+
+                results.append((tag, False, message))
+                print(f"FAIL: {tag}: {message}")
+                return
+
         results.append((tag, False, str(exc)))
         print(f"FAIL: {tag}: {exc}")
 
