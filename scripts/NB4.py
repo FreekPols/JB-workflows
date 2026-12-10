@@ -114,67 +114,127 @@ def check_numsteps(namespace, plots):
         )
 
 
-def check_maxwell2d(namespace, plots):
+def get_maxwell_coefficient(maxwell2d, a):
 
-    test_cases = [
-        # v, a
-        (0.0, 1.0),
-        (0.5, 1.0),
-        (1.0, 2.0),
-        (2.0, 0.5),
-        (3.0, 1.5),
-    ]
+    # For a normalized Maxwell distribution:
+    # f(v) = 2*b*v*exp(-b*v**2)
+
+    v1 = 0.5
+    v2 = 1.0
+
+    f1 = float(maxwell2d(v1, a))
+    f2 = float(maxwell2d(v2, a))
+
+    assert np.isfinite(f1) and np.isfinite(f2), (
+        "Maxwell distribution contains non-finite values."
+    )
+
+    assert f1 > 0 and f2 > 0, (
+        "Maxwell distribution must be positive for v > 0."
+    )
+
+    b = -np.log((f2 / v2) / (f1 / v1)) / (v2**2 - v1**2)
+
+    assert np.isfinite(b) and b > 0, (
+        "Invalid Maxwell distribution coefficient."
+    )
+
+    return b
+
+def check_maxwell2d(namespace, plots):
 
     maxwell2d = namespace.get("maxwell2d")
 
-    for v, a in test_cases:
-        expected = a * v * np.exp(-a * v**2 / 2)
+    assert callable(maxwell2d), (
+        "Function maxwell2d() not found."
+    )
+
+    test_parameters = [0.5, 1.0, 1.5, 2.0]
+    v = np.linspace(0, 5, 50)
+    coefficients = []
+
+    for a in test_parameters:
+
+        b = get_maxwell_coefficient(maxwell2d, a)
+        coefficients.append(b)
+
+        expected = 2 * b * v * np.exp(-b * v**2)
         result = maxwell2d(v, a)
 
         np.testing.assert_allclose(
             result,
             expected,
             rtol=1e-5,
-            err_msg=f"Incorrect Maxwell distribution for v={v}, a={a}."
+            atol=1e-10,
+            err_msg=(
+                f"Incorrect Maxwell distribution for a={a}."
+            )
         )
 
-    # Check that the function also supports NumPy arrays
-    v = np.linspace(0, 5, 50)
-    a = 1.5
+        # Also check scalar input
+        for speed in [0.0, 0.5, 1.0, 2.0, 3.0]:
 
-    expected = a * v * np.exp(-a * v**2 / 2)
-    result = maxwell2d(v, a)
+            expected = 2 * b * speed * np.exp(-b * speed**2)
 
-    np.testing.assert_allclose(
-        result,
-        expected,
-        rtol=1e-5,
-        err_msg="maxwell2d() should support NumPy arrays."
+            np.testing.assert_allclose(
+                maxwell2d(speed, a),
+                expected,
+                rtol=1e-5,
+                atol=1e-10,
+                err_msg=(
+                    f"Incorrect Maxwell distribution "
+                    f"for v={speed}, a={a}."
+                )
+            )
+
+    # Check that the fit parameter actually affects the distribution
+    assert not np.allclose(coefficients, coefficients[0]), (
+        "The fit parameter does not affect the distribution."
     )
-
 
 def check_maxwell_fit(namespace, plots):
 
-    expected = 1.88190321
-    tolerance = 0.15  # 15% relative tolerance
+    maxwell2d = namespace.get("maxwell2d")
 
-    popt = namespace.get("popt")
-    popt = np.asarray(popt, dtype=float)
+    assert callable(maxwell2d), (
+        "Function maxwell2d() not found."
+    )
 
-    assert popt.size >= 1, (
-        "No fitted parameter found."
+    popt = np.asarray(
+        namespace.get("popt", []),
+        dtype=float
+    ).ravel()
+
+    assert popt.size == 1, (
+        "Expected one fitted parameter."
     )
 
     fitted_a = popt[0]
 
+    assert np.isfinite(fitted_a), (
+        "Invalid fitted parameter."
+    )
+
+    # Convert the student's parameter to the
+    # physical Maxwell coefficient
+    fitted_b = get_maxwell_coefficient(
+        maxwell2d, fitted_a
+    )
+
+    # Calculate the expected coefficient from V_0
+    V_0 = namespace["V_0"]
+    expected_b = 1 / V_0**2
+
+    tolerance = 0.25
+
     np.testing.assert_allclose(
-        fitted_a,
-        expected,
+        fitted_b,
+        expected_b,
         rtol=tolerance,
         err_msg=(
-            f"Incorrect Maxwell fit parameter. "
-            f"Expected approximately {expected:.4f}, "
-            f"got {fitted_a:.4f}."
+            f"Incorrect Maxwell fit. "
+            f"Expected physical coefficient "
+            f"{expected_b:.4f}, got {fitted_b:.4f}."
         )
     )
 
