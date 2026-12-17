@@ -32,7 +32,11 @@ on:
         required: false
         type: boolean
         default: false
-
+      live_code:
+        description: "Enable interactive Python code cells"
+        required: false
+        type: boolean
+        default: true
 
 env:
   BASE_URL: /${{ github.event.repository.name }}
@@ -142,7 +146,24 @@ jobs:
           grep -iE "error|warning" build.log >> errorlog.md || echo "No errors or warnings." >> errorlog.md
           echo '```' >> errorlog.md
 
+#### ---- ENABLE LIVE CODE ---- ####
 
+      - name: Enable Live Python plugin
+        if: ${{ inputs.live_code }}
+        run: |
+          echo "Enabling Live Python plugin"
+
+          yq -i '
+            .project.plugins = (
+              ((.project.plugins // []) +
+              [".jb-workflows/plugins/live/plugin.mjs"])
+              | unique
+            )
+          ' myst.yml
+
+          echo "Enabled MyST plugins:"
+          yq '.project.plugins' myst.yml
+          
 ##### ---- BUILD HTML ---- ####          
       - name: Build HTML Assets with Python execution
         if: ${{ inputs.execute_python }}
