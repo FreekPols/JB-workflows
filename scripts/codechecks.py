@@ -169,6 +169,8 @@ NB4_cell_checks = [
     ("NB4_excellent", check_excellent, []),
 ]
 
+NB5_cell_checks = []
+
 NB6_cell_checks = [
     ("NB6_6", check_NB6_6, ["NB6_1", "NB6_2", "NB6_3", "NB6_4", "NB6_5"]),
 ]
@@ -198,6 +200,7 @@ cell_checks = {
     "NB2": NB2_cell_checks,
     "NB3": NB3_cell_checks,
     "NB4": NB4_cell_checks,
+    "NB5": NB5_cell_checks,
     "NB6": NB6_cell_checks,
     "NB7": NB7_cell_checks,
     "NB8": NB8_cell_checks,
