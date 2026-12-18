@@ -37,6 +37,17 @@ from NB4 import (
     check_excellent,
 )
 
+from NB6 import (
+    check_NB6_6,
+)
+
+from NB7 import (
+    check_NB7_cell7,
+    check_NB7_cell8,
+    check_NB7_cell9,
+    check_NB7_cell11,
+)
+
 from NB9 import (
     check_E_T,
     check_E_T_2,
@@ -115,7 +126,7 @@ def check_written_answer(tag, notebook_path, test_function):
     except Exception as exc:
         results.append((tag, False, str(exc)))
         print(f"FAIL: {tag}: {exc}")
-        
+
 
 # Notebook file paths
 notebook_file_paths = {
@@ -123,6 +134,10 @@ notebook_file_paths = {
     "NB2": "simulations/NB2_brownianmotion.md",
     "NB3": "simulations/NB3_druktemp.md",
     "NB4": "simulations/NB4_boltzmann.md",
+    "NB5": "simulations/NB5_arbeid.md",
+    "NB6": "simulations/NB6_thermostaat.md",
+    "NB7": "simulations/NB7_cycli.md",
+    "NB8": "simulations/NB8_entropie.md",
     "NB9": "simulations/NB9_zonnecel.md",
 }
 
@@ -154,6 +169,24 @@ NB4_cell_checks = [
     ("NB4_excellent", check_excellent, []),
 ]
 
+NB6_cell_checks = [
+    ("NB6_6", check_NB6_6, ["NB6_1", "NB6_2", "NB6_3", "NB6_4", "NB6_5"]),
+]
+
+NB7_cell_checks = [
+    ("NB7_cell7", check_NB7_cell7, ["NB7_cell1", "NB7_cell2", "NB7_cell3", "NB7_cell3",
+                                    "NB7_cell4", "NB7_cell6"]),
+    ("NB7_cell8", check_NB7_cell8, ["NB7_cell1", "NB7_cell2", "NB7_cell3", "NB7_cell4", 
+                                    "NB7_cell6", "NB7_cell7"]),
+    ("NB7_cell9", check_NB7_cell9, ["NB7_cell1", "NB7_cell2", "NB7_cell3", "NB7_cell4", 
+                                    "NB7_cell6", "NB7_cell7", "NB7_cell8"]),
+    ("NB7_cell11", check_NB7_cell11, ["NB7_cell1", "NB7_cell2", "NB7_cell3", "NB7_cell4", 
+                                        "NB7_cell6", "NB7_cell7", "NB7_cell8", "NB7_cell9",
+                                        "NB7_cell10"]),   
+]
+
+NB8_cell_checks = []
+
 NB9_cell_checks = [
     ("NB9_E_T", check_E_T, []),
     ("NB9_E_T_2", check_E_T_2, []),
@@ -165,6 +198,9 @@ cell_checks = {
     "NB2": NB2_cell_checks,
     "NB3": NB3_cell_checks,
     "NB4": NB4_cell_checks,
+    "NB6": NB6_cell_checks,
+    "NB7": NB7_cell_checks,
+    "NB8": NB8_cell_checks,
     "NB9": NB9_cell_checks,
 }
 
@@ -174,6 +210,27 @@ written_checks = {
         ("ex-recap-6", check_written_solution),
         ("ex-brownian-1", check_written_solution),
         ("ex-brownian-3", check_written_solution),
+    ],
+
+    "NB5": [
+        ("ex-arbeid-05", check_written_solution),
+        ("ex-arbeid-07", check_written_solution),
+    ],
+
+    "NB6": [
+        ("ex-thermostat-06", check_written_solution),
+    ],
+
+    "NB8": [
+        ("ex-entropy-03", check_written_solution),
+        ("ex-entropy-04", check_written_solution),
+        ("ex-entropy-10", check_written_solution),
+        ("ex-entropy-11", check_written_solution), 
+        ("ex-entropy-13", check_written_solution),  
+        ("ex-entropy-14", check_written_solution),
+        ("ex-entropy-15", check_written_solution),
+        ("ex-entropy-16", check_written_solution),
+        ("ex-entropy-17", check_written_solution),     
     ],
 }
 
@@ -235,4 +292,4 @@ with output.open("w", encoding="utf-8") as f:
             status = "❌ FAIL"
         details = str(message).replace("|", r"\|").replace("\n", "<br>")
         f.write(f"| {name} | {status} | {details} |\n")
-        
+
